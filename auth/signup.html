@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - GymFlow</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card glass-dark fade-in-up">
+            <div class="auth-header">
+                <h1><span class="gradient-text">Join GymFlow</span></h1>
+                <p>Create your account and start your fitness journey</p>
+            </div>
+
+            <form id="signup-form" class="auth-form">
+                <!-- Full Name -->
+                <div class="form-group">
+                    <label for="fullName">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        Full Name
+                    </label>
+                    <input type="text" id="fullName" required placeholder="John Doe">
+                </div>
+
+                <!-- Email -->
+                <div class="form-group">
+                    <label for="email">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                            <polyline points="22,6 12,13 2,6"></polyline>
+                        </svg>
+                        Email Address
+                    </label>
+                    <input type="email" id="email" required placeholder="john@example.com">
+                </div>
+
+                <!-- Phone -->
+                <div class="form-group">
+                    <label for="phone">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                        </svg>
+                        Phone Number (Optional)
+                    </label>
+                    <input type="tel" id="phone" placeholder="+91 98765 43210">
+                </div>
+
+                <!-- Role Selection -->
+                <div class="form-group">
+                    <label>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        I am a...
+                    </label>
+                    <div class="role-selector">
+                        <button type="button" class="role-btn active" data-role="member">Member</button>
+                        <button type="button" class="role-btn" data-role="trainer">Trainer</button>
+                        <button type="button" class="role-btn" data-role="owner">Owner</button>
+                    </div>
+                    <input type="hidden" id="role" value="member">
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label for="password">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        Password
+                    </label>
+                    <input type="password" id="password" required placeholder="••••••••" minlength="8">
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="form-group">
+                    <label for="confirmPassword">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        Confirm Password
+                    </label>
+                    <input type="password" id="confirmPassword" required placeholder="••••••••" minlength="8">
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-primary btn-block" id="signup-btn">
+                    Create Account
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Already have an account? 
+                <a href="signin.html" class="auth-link">Sign In</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase-config.js"></script>
+    <script>
+        // Role selection
+        document.querySelectorAll('.role-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById('role').value = this.dataset.role;
+            });
+        });
+
+        // Form submission
+        document.getElementById('signup-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const fullName = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const role = document.getElementById('role').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (password !== confirmPassword) {
+                toast.error('Passwords do not match');
+                return;
+            }
+
+            if (password.length < 8) {
+                toast.error('Password must be at least 8 characters');
+                return;
+            }
+
+            const submitBtn = document.getElementById('signup-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<div class="spinner spinner-sm"></div> Creating Account...';
+
+            try {
+                // The profile, and member/trainer record, are created automatically
+                // by a database trigger (see supabase-schema.sql / supabase-fix.sql)
+                // as soon as this user is created — passing role/full_name/phone as
+                // metadata is what the trigger reads to do that.
+                const { data, error } = await supabaseClient.auth.signUp({
+                    email: email,
+                    password: password,
+                    options: {
+                        emailRedirectTo: `${window.location.origin}/auth/callback.html`,
+                        data: {
+                            full_name: fullName,
+                            phone: phone || null,
+                            role: role
+                        }
+                    }
+                });
+
+                if (error) throw error;
+                if (!data.user) throw new Error('Sign up did not return a user');
+
+                // Fallback: if the database trigger from supabase-fix.sql hasn't been
+                // run yet, try to create the profile from the client as a backup.
+                // This will only succeed when email confirmation is OFF (i.e. there's
+                // already a session) — otherwise it fails silently, which is fine,
+                // because the trigger is the real fix.
+                if (data.session) {
+                    await supabaseClient.from('profiles').upsert({
+                        id: data.user.id,
+                        email: email,
+                        full_name: fullName,
+                        phone: phone || null,
+                        role: role
+                    }).select();
+                }
+
+                toast.success('Verification email sent! Please check your inbox.');
+
+                setTimeout(() => {
+                    document.querySelector('.auth-card').innerHTML = `
+                        <div class="success-message fade-in">
+                            <div class="success-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                </svg>
+                            </div>
+                            <h2>Check Your Email!</h2>
+                            <p>We've sent a verification link to <strong>${email}</strong>. Please check your inbox and click the link to verify your account, then sign in.</p>
+                            <a href="signin.html" class="btn btn-primary">Go to Sign In</a>
+                        </div>
+                    `;
+                }, 300);
+            } catch (error) {
+                console.error('Signup error:', error);
+                toast.error(error.message || 'Sign up failed');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Create Account';
+            }
+        });
+    </script>
+</body>
+</html>

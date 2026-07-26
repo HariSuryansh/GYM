@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard - GymFlow</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+    <nav class="dashboard-nav glass-dark">
+        <div class="nav-container">
+            <div class="nav-brand"><h2 class="gradient-text">GymFlow - Owner</h2></div>
+            <div class="nav-user">
+                <span id="user-name">Loading...</span>
+                <button class="btn-icon" id="logout-btn" title="Logout">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+    <main class="dashboard-main">
+        <div class="container">
+            <div class="dashboard-header fade-in-down">
+                <div>
+                    <h1>Owner Dashboard</h1>
+                    <p class="text-secondary">Welcome back, <span id="welcome-name">Owner</span></p>
+                </div>
+            </div>
+            <div class="quick-actions glass-dark fade-in">
+                <h2>Overview</h2>
+                <p style="color: var(--text-secondary); margin-top: 12px; line-height: 1.6;">
+                    This starter dashboard confirms your login and role are working correctly.
+                    Wire up member/trainer/payment/CCTV widgets here the same way
+                    <code>dashboard/member.html</code> and <code>js/dashboard.js</code> do —
+                    query the <code>members</code>, <code>trainers</code>, <code>payments</code>,
+                    and <code>cctv_logs</code> tables with <code>supabaseClient</code>.
+                </p>
+            </div>
+        </div>
+    </main>
+    <div id="toast-container" class="toast-container"></div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase-config.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                if (!session) { window.location.href = '../auth/signin.html'; return; }
+
+                const { data: profile } = await supabaseClient
+                    .from('profiles').select('*').eq('id', session.user.id).single();
+
+                if (!profile) {
+                    toast.error('No profile found. Run supabase-fix.sql, then sign in again.');
+                    return;
+                }
+                if (profile.role !== 'owner') {
+                    window.location.href = profile.role + '.html';
+                    return;
+                }
+                document.getElementById('user-name').textContent = profile.full_name;
+                document.getElementById('welcome-name').textContent = profile.full_name;
+            } catch (error) {
+                console.error(error);
+                window.location.href = '../auth/signin.html';
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            await supabaseClient.auth.signOut();
+            window.location.href = '../index.html';
+        });
+    </script>
+</body>
+</html>
