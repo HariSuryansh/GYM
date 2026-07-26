@@ -2,8 +2,8 @@
 // Replace these with your actual Supabase credentials
 // (Settings → API in your Supabase project)
 
-const SUPABASE_URL = 'https://your-project.supabase.co';
-const SUPABASE_ANON_KEY = 'your-anon-key-here';
+const SUPABASE_URL = 'https://cmlbcqchhppxogcygosz.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNtbGJjcWNoaHBweG9nY3lnb3N6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUwODU0NjMsImV4cCI6MjEwMDY2MTQ2M30.IRWCjtL0HeBhuEpqBwv085r4b-XXOSfmMFWDn6AF_4c';
 
 // Initialize Supabase client
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
